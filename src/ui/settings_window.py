@@ -1,42 +1,48 @@
 import tkinter as tk
 from tkinter import ttk
-import ttkbootstrap as ttkb
 
 from src.config import load_config, save_config, set_auto_start
+from src.ui.theme import *
 
 
 class SettingsWindow:
     """设置窗口"""
 
     def __init__(self, parent):
-        self.dialog = ttkb.Toplevel(parent)
+        self.dialog = tk.Toplevel(parent)
         self.dialog.title("设置")
-        self.dialog.geometry("400x300")
+        self.dialog.geometry("380x260")
         self.dialog.resizable(False, False)
         self.dialog.transient(parent)
         self.dialog.grab_set()
+        self.dialog.configure(bg=COLOR_CARD_BG)
 
-        # 居中
-        self.dialog.eval("tk::PlaceWindow . center")
+        # 居中显示
+        self.dialog.update_idletasks()
+        x = parent.winfo_x() + (parent.winfo_width() - 380) // 2
+        y = parent.winfo_y() + (parent.winfo_height() - 260) // 2
+        self.dialog.geometry(f"+{x}+{y}")
 
         self.config = load_config()
         self._build_ui()
 
     def _build_ui(self):
-        main_frame = ttk.Frame(self.dialog, padding=20)
+        main_frame = tk.Frame(self.dialog, bg=COLOR_CARD_BG, padx=24, pady=20)
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # 保存期限
-        ttk.Label(
+        # 保存期限标题
+        tk.Label(
             main_frame,
             text="保存期限",
-            font=("Microsoft YaHei", 11, "bold"),
+            font=(FONT_FAMILY, 11, "bold"),
+            fg=COLOR_TEXT_PRIMARY,
+            bg=COLOR_CARD_BG,
         ).pack(anchor="w")
 
         self.retention_var = tk.IntVar(value=self.config.get("retention_days", 3))
 
-        days_frame = ttk.Frame(main_frame)
-        days_frame.pack(fill=tk.X, pady=(5, 20))
+        days_frame = tk.Frame(main_frame, bg=COLOR_CARD_BG)
+        days_frame.pack(fill=tk.X, pady=(8, 18))
 
         for days in [1, 3, 5]:
             rb = ttk.Radiobutton(
@@ -45,10 +51,11 @@ class SettingsWindow:
                 variable=self.retention_var,
                 value=days,
             )
-            rb.pack(side=tk.LEFT, padx=(0, 20))
+            rb.pack(side=tk.LEFT, padx=(0, 24))
 
         # 分割线
-        ttk.Separator(main_frame, orient="horizontal").pack(fill=tk.X, pady=10)
+        sep = tk.Frame(main_frame, height=1, bg=COLOR_CARD_BORDER)
+        sep.pack(fill=tk.X, pady=6)
 
         # 开机自启
         self.auto_start_var = tk.BooleanVar(value=self.config.get("auto_start", False))
@@ -59,33 +66,45 @@ class SettingsWindow:
             onvalue=True,
             offvalue=False,
         )
-        cb.pack(anchor="w", pady=(0, 20))
+        cb.pack(anchor="w", pady=(14, 0))
 
-        # 保存按钮
-        btn_frame = ttk.Frame(main_frame)
-        btn_frame.pack(fill=tk.X, pady=(10, 0))
+        # 按钮区域
+        btn_frame = tk.Frame(main_frame, bg=COLOR_CARD_BG)
+        btn_frame.pack(fill=tk.X, pady=(20, 0))
 
-        btn_save = ttkb.Button(
+        btn_save = tk.Button(
             btn_frame,
             text="保存",
-            bootstyle="primary",
+            font=(FONT_FAMILY, 10),
+            bg=COLOR_PRIMARY,
+            fg="#FFFFFF",
+            bd=0,
+            padx=20,
+            pady=4,
+            cursor="hand2",
+            activebackground=COLOR_PRIMARY_DARK,
+            activeforeground="#FFFFFF",
             command=self._on_save,
         )
-        btn_save.pack(side=tk.RIGHT, padx=(10, 0))
+        btn_save.pack(side=tk.RIGHT, padx=(8, 0))
 
-        btn_cancel = ttkb.Button(
+        btn_cancel = tk.Button(
             btn_frame,
             text="取消",
+            font=(FONT_FAMILY, 10),
+            bg=COLOR_CARD_BG,
+            fg=COLOR_TEXT_SECONDARY,
+            bd=1,
+            padx=16,
+            pady=4,
+            cursor="hand2",
             command=self.dialog.destroy,
         )
         btn_cancel.pack(side=tk.RIGHT)
 
     def _on_save(self):
-        """保存设置"""
         self.config["retention_days"] = self.retention_var.get()
         self.config["auto_start"] = self.auto_start_var.get()
-
         save_config(self.config)
         set_auto_start(self.config["auto_start"])
-
         self.dialog.destroy()

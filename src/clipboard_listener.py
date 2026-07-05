@@ -1,3 +1,4 @@
+import os
 import threading
 import time
 import hashlib
@@ -13,6 +14,9 @@ POLL_INTERVAL = 0.5
 
 class ClipboardListener:
     """后台监听剪贴板变化，自动保存文字和图片"""
+
+    # 外部设置此标记可跳过下一次保存（用于从历史列表重新复制时不重复记录）
+    skip_next = False
 
     def __init__(self):
         self._running = False
@@ -56,6 +60,9 @@ class ClipboardListener:
 
     def _check_text(self):
         """检查剪贴板文字变化"""
+        if self.skip_next:
+            self.skip_next = False
+            return
         try:
             text = pyperclip.paste()
         except Exception:
@@ -76,20 +83,38 @@ class ClipboardListener:
 
     def _check_image(self):
         """检查剪贴板图片变化"""
+        if self.skip_next:
+            self.skip_next = False
+            return
         try:
-            img = ImageGrab.grabclipboard()
+            clip_data = ImageGrab.grabclipboard()
         except Exception:
             return
 
-        if img is None:
+        if clip_data is None:
             return
 
-        if not isinstance(img, Image.Image):
+        pil_image = None
+
+        if isinstance(clip_data, Image.Image):
+            pil_image = clip_data
+
+        elif isinstance(clip_data, list):
+            # 复制的是文件路径（可能是图片文件）
+            for filepath in clip_data:
+                if isinstance(filepath, str) and _is_image_file(filepath):
+                    try:
+                        pil_image = Image.open(filepath)
+                    except Exception:
+                        pass
+                    break
+
+        if pil_image is None:
             return
 
         # 计算图片哈希用于去重
         buf = io.BytesIO()
-        img.save(buf, format="PNG")
+        pil_image.save(buf, format="PNG")
         image_data = buf.getvalue()
         image_hash = hashlib.md5(image_data).hexdigest()
 
@@ -99,7 +124,7 @@ class ClipboardListener:
         self._last_image_hash = image_hash
 
         # 保存图片到本地
-        filepath = save_image_from_pil(img)
+        filepath = save_image_from_pil(pil_image)
         add_item("image", image_path=filepath)
 
     def get_status(self):
@@ -107,3 +132,14 @@ class ClipboardListener:
         return {
             "running": self._running,
         }
+
+
+_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tiff", ".ico"}
+
+
+def _is_image_file(filepath):
+    """判断文件路径是否为图片格式"""
+    if not isinstance(filepath, str):
+        return False
+    ext = os.path.splitext(filepath.lower())[1]
+    return ext in _IMAGE_EXTENSIONS

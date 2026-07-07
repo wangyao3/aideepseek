@@ -16,3 +16,9 @@ __pycache__/
 # IDE
 .vscode/
 .idea/
+
+# PyInstaller 构建中间文件
+build/
+
+# 前端依赖
+frontend/node_modules/

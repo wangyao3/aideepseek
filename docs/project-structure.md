@@ -25,6 +25,7 @@ aideepseek/
 │       ├── main_window.py     # 主窗口
 │       ├── card_frame.py      # 卡片组件
 │       ├── settings_window.py # 设置窗口
+│       ├── float_window.py    # 桌面悬停窗
 │       └── tray.py            # 系统托盘
 │
 ├── logs/                      # 开发日志

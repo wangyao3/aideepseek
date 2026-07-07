@@ -43,9 +43,24 @@ def init_database():
 
 
 def add_item(content_type, content_text=None, image_path=None):
-    """添加一条剪贴板记录"""
+    """添加一条剪贴板记录（文本内容已存在时更新时间戳而非重复插入）"""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     conn = get_db_connection()
+
+    if content_type == "text" and content_text:
+        existing = conn.execute(
+            "SELECT id FROM clipboard_items WHERE content_type = 'text' AND content_text = ?",
+            (content_text,),
+        ).fetchone()
+        if existing:
+            conn.execute(
+                "UPDATE clipboard_items SET created_at = ?, updated_at = ? WHERE id = ?",
+                (now, now, existing["id"]),
+            )
+            conn.commit()
+            conn.close()
+            return
+
     conn.execute(
         """INSERT INTO clipboard_items
            (content_type, content_text, image_path, created_at, updated_at)

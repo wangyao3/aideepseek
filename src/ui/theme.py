@@ -27,6 +27,18 @@ FONT_SEARCH = (FONT_FAMILY, 10)
 FONT_EMPTY_TITLE = (FONT_FAMILY, 12)
 FONT_EMPTY_HINT = (FONT_FAMILY, 10)
 
+# 桌面悬停窗配色
+FLOAT_BG = "#FFFFFF"             # 窗口背景
+FLOAT_ALPHA = 0.97               # 窗口透明度
+FLOAT_WIDTH = 320                # 窗口宽度
+FLOAT_HEIGHT = 420               # 窗口高度
+FLOAT_HEADER_BG = "#F5F9FF"      # 顶栏背景
+FLOAT_HEADER_HEIGHT = 36         # 顶栏高度
+FLOAT_ITEM_HOVER = "#F0F7FF"     # 条目悬停背景
+FLOAT_AUTO_HIDE_MS = 3000        # 自动隐藏延迟(毫秒)
+FLOAT_MAX_ITEMS = 5              # 最大显示条目
+FLOAT_FOOTER_HEIGHT = 32         # 底部栏高度
+
 # 尺寸
 CARD_PADDING = 12
 CARD_MARGIN_BOTTOM = 10

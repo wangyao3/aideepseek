@@ -11,7 +11,7 @@ class SettingsWindow:
     def __init__(self, parent):
         self.dialog = tk.Toplevel(parent)
         self.dialog.title("设置")
-        self.dialog.geometry("380x260")
+        self.dialog.geometry("380x380")
         self.dialog.resizable(False, False)
         self.dialog.transient(parent)
         self.dialog.grab_set()
@@ -20,7 +20,7 @@ class SettingsWindow:
         # 居中显示
         self.dialog.update_idletasks()
         x = parent.winfo_x() + (parent.winfo_width() - 380) // 2
-        y = parent.winfo_y() + (parent.winfo_height() - 260) // 2
+        y = parent.winfo_y() + (parent.winfo_height() - 340) // 2
         self.dialog.geometry(f"+{x}+{y}")
 
         self.config = load_config()
@@ -68,6 +68,44 @@ class SettingsWindow:
         )
         cb.pack(anchor="w", pady=(14, 0))
 
+        # 启动时最小化到托盘
+        self.start_minimized_var = tk.BooleanVar(
+            value=self.config.get("start_minimized", True)
+        )
+        cb_min = ttk.Checkbutton(
+            main_frame,
+            text="启动时最小化到托盘",
+            variable=self.start_minimized_var,
+            onvalue=True,
+            offvalue=False,
+        )
+        cb_min.pack(anchor="w", pady=(14, 0))
+
+        # 分割线
+        sep2 = tk.Frame(main_frame, height=1, bg=COLOR_CARD_BORDER)
+        sep2.pack(fill=tk.X, pady=6)
+
+        # 桌面悬停窗
+        tk.Label(
+            main_frame,
+            text="桌面悬停窗",
+            font=(FONT_FAMILY, 11, "bold"),
+            fg=COLOR_TEXT_PRIMARY,
+            bg=COLOR_CARD_BG,
+        ).pack(anchor="w", pady=(10, 0))
+
+        self.float_enabled_var = tk.BooleanVar(
+            value=self.config.get("float_enabled", True)
+        )
+        cb_float = ttk.Checkbutton(
+            main_frame,
+            text="启用桌面悬停功能",
+            variable=self.float_enabled_var,
+            onvalue=True,
+            offvalue=False,
+        )
+        cb_float.pack(anchor="w", pady=(6, 0))
+
         # 按钮区域
         btn_frame = tk.Frame(main_frame, bg=COLOR_CARD_BG)
         btn_frame.pack(fill=tk.X, pady=(20, 0))
@@ -105,6 +143,8 @@ class SettingsWindow:
     def _on_save(self):
         self.config["retention_days"] = self.retention_var.get()
         self.config["auto_start"] = self.auto_start_var.get()
+        self.config["start_minimized"] = self.start_minimized_var.get()
+        self.config["float_enabled"] = self.float_enabled_var.get()
         save_config(self.config)
         set_auto_start(self.config["auto_start"])
         self.dialog.destroy()

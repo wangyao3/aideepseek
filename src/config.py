@@ -7,6 +7,11 @@ CONFIG_PATH = os.path.join(CONFIG_DIR, "config.json")
 DEFAULT_CONFIG = {
     "retention_days": 3,
     "auto_start": False,
+    "start_minimized": True,
+    "float_enabled": True,
+    "float_auto_hide_ms": 3000,
+    "float_pos_x": None,
+    "float_pos_y": None,
 }
 
 

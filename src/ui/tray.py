@@ -23,8 +23,9 @@ def _create_icon():
 class SystemTray:
     """系统托盘图标"""
 
-    def __init__(self, on_show=None, on_quit=None):
+    def __init__(self, on_show=None, on_show_float=None, on_quit=None):
         self.on_show = on_show
+        self.on_show_float = on_show_float
         self.on_quit = on_quit
         self._icon = None
 
@@ -34,6 +35,7 @@ class SystemTray:
 
         menu = pystray.Menu(
             pystray.MenuItem("打开窗口", self._on_show, default=True),
+            pystray.MenuItem("显示悬停窗", self._on_show_float),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("退出", self._on_quit),
         )
@@ -57,6 +59,10 @@ class SystemTray:
     def _on_show(self):
         if self.on_show:
             self.on_show()
+
+    def _on_show_float(self):
+        if self.on_show_float:
+            self.on_show_float()
 
     def _on_quit(self):
         if self.on_quit:

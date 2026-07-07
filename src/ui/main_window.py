@@ -19,6 +19,9 @@ class MainWindow:
             size=(620, 700),
             minsize=(420, 500),
         )
+        # 立即隐藏窗口，防止启动时闪烁
+        self.root.withdraw()
+        self.root.update_idletasks()
         self.root.eval("tk::PlaceWindow . center")
         self.root.configure(bg=COLOR_BG)
 
